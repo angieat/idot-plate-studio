@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>I.DOT Plate Studio v3.2.2 — Assay Studio 2.3 CSV Planner</title>
+  <title>Plate Studio — I.DOT and OT2R</title>
   <style>
 :root{--ink:#25253b;--sub:#6f6d82;--line:#e8e5f0;--fog:#f7f6fb;--purple:#7514e0;--pink:#e775ec;--dark:#211a3d;--focus:#b48af0;--good:#247c65;--bad:#a63f55;--shadow:0 10px 30px rgba(36,20,72,.04);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,Helvetica,sans-serif;color:var(--ink);background:#fbfafc;font-synthesis:none}
 *{box-sizing:border-box} body{margin:0;min-width:360px} button,input,select{font:inherit} button{cursor:pointer} button:disabled{opacity:.48;cursor:not-allowed} a{color:var(--purple)} button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.well:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
@@ -38,15 +38,31 @@
 @media(max-width:620px){.new-export-options{grid-template-columns:1fr}}
 
 </style>
+  <style>
+    #idot-workspace[hidden], #ot2r-workspace[hidden], #load-demo[hidden] { display: none !important; }
+    #machine-navigation .machine-options { display: flex; flex-wrap: wrap; gap: .5rem; }
+    #machine-navigation button[aria-pressed="true"] { font-weight: 700; outline: 2px solid currentColor; outline-offset: 2px; }
+    #machine-navigation { margin-bottom: 0; }
+    #ot2r-workspace .ot2r-status { margin-top: 1rem; }
+  </style>
 </head>
 <body>
   <header class="masthead">
     <div class="masthead-inner">
-      <div class="identity"><span class="mark">ID</span><div><strong>I.DOT Plate Studio v3.2.2</strong><small>MAC-COMPATIBLE · OFFLINE CSV DESIGNER</small></div></div>
+      <div class="identity"><span class="mark">PS</span><div><strong>Plate Studio</strong><small>MAC-COMPATIBLE · OFFLINE EXPERIMENT DESIGNER</small></div></div>
       <div class="masthead-actions"><span class="pill">Unofficial research tool</span><button class="button ghost" id="load-demo" type="button">Load example</button></div>
     </div>
   </header>
-  <main class="shell">
+  <nav class="shell" id="machine-navigation" aria-label="Machine platform">
+    <section class="panel">
+      <div class="section-title"><h2>Machine platform</h2><span class="muted">Select your automation system.</span></div>
+      <div class="machine-options" role="group" aria-label="Select machine">
+        <button class="button primary" type="button" id="machine-idot" aria-pressed="true" aria-controls="idot-workspace">I.DOT</button>
+        <button class="button ghost" type="button" id="machine-ot2r" aria-pressed="false" aria-controls="ot2r-workspace">Opentrons OT2R</button>
+      </div>
+    </section>
+  </nav>
+  <main class="shell" id="idot-workspace">
     <div class="intro"><div><h1>Design and randomize I.DOT plate experiments on your Mac.</h1><p>Assign compound-dose combinations across plates, calculate stock-to-target volumes, and export complete 16-column Assay Studio 2.3.x candidate protocols, including multiple target plates in one CSV. Randomized controls, continuous log-uniform 50/50 source inclusion, and sparse-analysis matrices are supported.</p></div><div class="intro-count" aria-live="polite"><b id="step-count">0</b><span>dispensing steps</span></div></div>
     <div class="info-strip" role="note"><strong>No import required:</strong> Generate a new 16-column Assay Studio <strong>2.3.2.6</strong> candidate CSV directly from your design. Alternatively, use an instrument-exported CSV as a template to retain its metadata. Both exports require verification inside Assay Studio; the generated 96-well format has not been confirmed by the manufacturer.</div>
     <div id="alert" class="alert" role="status" aria-live="polite" hidden></div>
@@ -174,6 +190,31 @@
       </section>
     </div>
     <footer><span>Community-built planning software · Not affiliated with DISPENDIX or BICO.</span><a href="https://www.dispendix.com/knowledge-center" target="_blank" rel="noopener noreferrer">Instrument support</a><span>Local-first · No accounts or telemetry</span></footer>
+  </main>
+  <main class="shell" id="ot2r-workspace" hidden>
+    <div class="intro"><div><h1>OT2R Experimental Studio</h1><p>Select an experimental design model for the Opentrons workspace.</p></div></div>
+    <section class="panel" aria-labelledby="ot2r-experiment-title">
+      <div class="section-title"><h2 id="ot2r-experiment-title">1 · Experimental design model</h2><span class="muted">Development preview</span></div>
+      <div class="form-grid">
+        <label>Experiment type
+          <select id="ot2r-experiment">
+            <option value="gem">Genome-scale metabolic modeling (GEM)</option>
+            <option value="factorial">Factorial experimental design</option>
+            <option value="gradient">Concentration gradients</option>
+            <option value="custom">Custom experimental design</option>
+          </select>
+        </label>
+      </div>
+      <div class="info-strip ot2r-status" role="status" aria-live="polite">
+        <strong id="ot2r-experiment-name">GEM modeling</strong>
+        <span id="ot2r-experiment-description"> — Planned computational modeling workspace; not implemented yet.</span>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="ot2r-machine-title">
+      <div class="section-title"><h2 id="ot2r-machine-title">2 · Machine settings and export</h2></div>
+      <p class="muted">Not implemented. Labware, pipettes, deck settings, and protocol export will be added separately. No robot-ready protocol is generated in this preview.</p>
+    </section>
+    <footer><span>Community-built planning software · Not affiliated with Opentrons.</span><span>Local-first · No accounts or telemetry</span></footer>
   </main>
 <script>
 /* I.DOT Plate Studio — independent, offline CSV layout utilities. MIT licensed. */
@@ -2070,6 +2111,55 @@
     });
   }
   renderCompoundRows(D.defaultConfig().compounds); bind(); updateDesignMode(); updateDoseLabels(); updateVolumeMode(); render();
+})();
+
+</script>
+<script>
+/* Independent workspace navigation. Does not modify IDOT experiment state. */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const idot = $('idot-workspace');
+  const ot2r = $('ot2r-workspace');
+  const idotButton = $('machine-idot');
+  const ot2rButton = $('machine-ot2r');
+  const demo = $('load-demo');
+  const experiment = $('ot2r-experiment');
+  const experimentName = $('ot2r-experiment-name');
+  const experimentDescription = $('ot2r-experiment-description');
+
+  const experiments = {
+    gem: ['GEM modeling', 'Planned computational modeling workspace; not implemented yet.'],
+    factorial: ['Factorial experimental design', 'Planned factor and level configuration; not implemented yet.'],
+    gradient: ['Concentration gradients', 'Planned concentration-series workspace; not implemented yet.'],
+    custom: ['Custom experimental design', 'Planned custom configuration workspace; not implemented yet.']
+  };
+
+  function setMachine(machine) {
+    const isIDot = machine === 'idot';
+    idot.hidden = !isIDot;
+    ot2r.hidden = isIDot;
+    demo.hidden = !isIDot;
+    idotButton.setAttribute('aria-pressed', String(isIDot));
+    ot2rButton.setAttribute('aria-pressed', String(!isIDot));
+    idotButton.classList.toggle('primary', isIDot);
+    idotButton.classList.toggle('ghost', !isIDot);
+    ot2rButton.classList.toggle('primary', !isIDot);
+    ot2rButton.classList.toggle('ghost', isIDot);
+  }
+
+  function updateExperiment() {
+    const selected = experiments[experiment.value];
+    if (!selected) return;
+    experimentName.textContent = selected[0];
+    experimentDescription.textContent = ' — ' + selected[1];
+  }
+
+  idotButton.addEventListener('click', () => setMachine('idot'));
+  ot2rButton.addEventListener('click', () => setMachine('ot2r'));
+  experiment.addEventListener('change', updateExperiment);
+  setMachine('idot');
+  updateExperiment();
 })();
 
 </script>

@@ -10,7 +10,7 @@ const link = '<link rel="stylesheet" href="src/styles.css">';
 if (!html.includes(link)) throw new Error('Expected stylesheet link is missing from index.html');
 html = html.replace(link, '<style>\n' + css + '\n</style>');
 const inlineScripts = [];
-for (const file of ['src/core.js','src/idot_v23.js','src/design.js','src/zip.js','src/app.js']) {
+for (const file of ['src/core.js','src/idot_v23.js','src/design.js','src/zip.js','src/app.js','src/machine-selector.js']) {
   const tag = `<script defer src="${file}"></script>`;
   if (!html.includes(tag)) throw new Error('Expected script tag is missing: ' + tag);
   const contents = fs.readFileSync(path.join(root, file), 'utf8');
