@@ -4,22 +4,39 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>I.DOT Plate Studio v3.2.2 — Assay Studio 2.3 CSV Planner</title>
+  <title>Plate Studio — I.DOT and OT2R</title>
   <link rel="stylesheet" href="src/styles.css">
   <script defer src="src/core.js"></script>
   <script defer src="src/idot_v23.js"></script>
   <script defer src="src/design.js"></script>
   <script defer src="src/zip.js"></script>
   <script defer src="src/app.js"></script>
+  <script defer src="src/machine-selector.js"></script>
+  <style>
+    #idot-workspace[hidden], #ot2r-workspace[hidden], #load-demo[hidden] { display: none !important; }
+    #machine-navigation .machine-options { display: flex; flex-wrap: wrap; gap: .5rem; }
+    #machine-navigation button[aria-pressed="true"] { font-weight: 700; outline: 2px solid currentColor; outline-offset: 2px; }
+    #machine-navigation { margin-bottom: 0; }
+    #ot2r-workspace .ot2r-status { margin-top: 1rem; }
+  </style>
 </head>
 <body>
   <header class="masthead">
     <div class="masthead-inner">
-      <div class="identity"><span class="mark">ID</span><div><strong>I.DOT Plate Studio v3.2.2</strong><small>MAC-COMPATIBLE · OFFLINE CSV DESIGNER</small></div></div>
+      <div class="identity"><span class="mark">PS</span><div><strong>Plate Studio</strong><small>MAC-COMPATIBLE · OFFLINE EXPERIMENT DESIGNER</small></div></div>
       <div class="masthead-actions"><span class="pill">Unofficial research tool</span><button class="button ghost" id="load-demo" type="button">Load example</button></div>
     </div>
   </header>
-  <main class="shell">
+  <nav class="shell" id="machine-navigation" aria-label="Machine platform">
+    <section class="panel">
+      <div class="section-title"><h2>Machine platform</h2><span class="muted">Select your automation system.</span></div>
+      <div class="machine-options" role="group" aria-label="Select machine">
+        <button class="button primary" type="button" id="machine-idot" aria-pressed="true" aria-controls="idot-workspace">I.DOT</button>
+        <button class="button ghost" type="button" id="machine-ot2r" aria-pressed="false" aria-controls="ot2r-workspace">Opentrons OT2R</button>
+      </div>
+    </section>
+  </nav>
+  <main class="shell" id="idot-workspace">
     <div class="intro"><div><h1>Design and randomize I.DOT plate experiments on your Mac.</h1><p>Assign compound-dose combinations across plates, calculate stock-to-target volumes, and export complete 16-column Assay Studio 2.3.x candidate protocols, including multiple target plates in one CSV. Randomized controls, continuous log-uniform 50/50 source inclusion, and sparse-analysis matrices are supported.</p></div><div class="intro-count" aria-live="polite"><b id="step-count">0</b><span>dispensing steps</span></div></div>
     <div class="info-strip" role="note"><strong>No import required:</strong> Generate a new 16-column Assay Studio <strong>2.3.2.6</strong> candidate CSV directly from your design. Alternatively, use an instrument-exported CSV as a template to retain its metadata. Both exports require verification inside Assay Studio; the generated 96-well format has not been confirmed by the manufacturer.</div>
     <div id="alert" class="alert" role="status" aria-live="polite" hidden></div>
@@ -147,6 +164,31 @@
       </section>
     </div>
     <footer><span>Community-built planning software · Not affiliated with DISPENDIX or BICO.</span><a href="https://www.dispendix.com/knowledge-center" target="_blank" rel="noopener noreferrer">Instrument support</a><span>Local-first · No accounts or telemetry</span></footer>
+  </main>
+  <main class="shell" id="ot2r-workspace" hidden>
+    <div class="intro"><div><h1>OT2R Experimental Studio</h1><p>Select an experimental design model for the Opentrons workspace.</p></div></div>
+    <section class="panel" aria-labelledby="ot2r-experiment-title">
+      <div class="section-title"><h2 id="ot2r-experiment-title">1 · Experimental design model</h2><span class="muted">Development preview</span></div>
+      <div class="form-grid">
+        <label>Experiment type
+          <select id="ot2r-experiment">
+            <option value="gem">Genome-scale metabolic modeling (GEM)</option>
+            <option value="factorial">Factorial experimental design</option>
+            <option value="gradient">Concentration gradients</option>
+            <option value="custom">Custom experimental design</option>
+          </select>
+        </label>
+      </div>
+      <div class="info-strip ot2r-status" role="status" aria-live="polite">
+        <strong id="ot2r-experiment-name">GEM modeling</strong>
+        <span id="ot2r-experiment-description"> — Planned computational modeling workspace; not implemented yet.</span>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="ot2r-machine-title">
+      <div class="section-title"><h2 id="ot2r-machine-title">2 · Machine settings and export</h2></div>
+      <p class="muted">Not implemented. Labware, pipettes, deck settings, and protocol export will be added separately. No robot-ready protocol is generated in this preview.</p>
+    </section>
+    <footer><span>Community-built planning software · Not affiliated with Opentrons.</span><span>Local-first · No accounts or telemetry</span></footer>
   </main>
 </body>
 </html>
