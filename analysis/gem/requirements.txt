@@ -1,0 +1,4 @@
+# Application dependencies; separate from the historical research environment.
+# Initial selected COBRApy version; verify installation locally before release.
+cobra==0.31.1
+numpy>=1.26,<3

@@ -1,0 +1,7 @@
+# Local resources: do not publish without redistribution review.
+/models/
+/reference_data/
+/reports/
+/.venv/
+__pycache__/
+*.pyc
