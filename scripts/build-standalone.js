@@ -8,9 +8,9 @@ let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
 const link = '<link rel="stylesheet" href="src/styles.css">';
 if (!html.includes(link)) throw new Error('Expected stylesheet link is missing from index.html');
-html = html.replace(link, '<style>\n' + css + '\n</style>');
+html = html.replace(link, () => '<style>\n' + css + '\n</style>');
 const inlineScripts = [];
-for (const file of ['src/core.js','src/idot_v23.js','src/design.js','src/zip.js','src/app.js','src/machine-selector.js']) {
+for (const file of ['src/core.js','src/idot_v23.js','src/design.js','src/zip.js','src/app.js','src/machine-selector.js','src/machines/ot2r/experiments/gem/gem-report.js','src/machines/ot2r/experiments/gem/gem-ui.js']) {
   const tag = `<script defer src="${file}"></script>`;
   if (!html.includes(tag)) throw new Error('Expected script tag is missing: ' + tag);
   const contents = fs.readFileSync(path.join(root, file), 'utf8');
@@ -22,7 +22,7 @@ for (const file of ['src/core.js','src/idot_v23.js','src/design.js','src/zip.js'
   inlineScripts.push('<script>\n' + contents + '\n</script>');
 }
 if (!html.includes('</body>')) throw new Error('Missing closing body tag');
-html = html.replace('</body>', inlineScripts.join('\n') + '\n</body>');
+html = html.replace('</body>', () => inlineScripts.join('\n') + '\n</body>');
 const destination = path.join(root, 'dist/I.DOT_Plate_Studio_v3_2_3_for_Mac.html');
 if (process.argv.includes('--check')) {
   if (!fs.existsSync(destination) || fs.readFileSync(destination, 'utf8') !== html) {

@@ -12,7 +12,7 @@
   const experimentDescription = $('ot2r-experiment-description');
 
   const experiments = {
-    gem: ['GEM modeling', 'Planned computational modeling workspace; not implemented yet.'],
+    gem: ['GEM modeling', 'Model inspection reports are supported; simulation and robot export are not implemented yet.'],
     factorial: ['Factorial experimental design', 'Planned factor and level configuration; not implemented yet.'],
     gradient: ['Concentration gradients', 'Planned concentration-series workspace; not implemented yet.'],
     custom: ['Custom experimental design', 'Planned custom configuration workspace; not implemented yet.']
@@ -36,6 +36,8 @@
     if (!selected) return;
     experimentName.textContent = selected[0];
     experimentDescription.textContent = ' — ' + selected[1];
+    const gemWorkspace = $('gem-workspace');
+    if (gemWorkspace) gemWorkspace.hidden = experiment.value !== 'gem';
   }
 
   idotButton.addEventListener('click', () => setMachine('idot'));
